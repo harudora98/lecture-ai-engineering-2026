@@ -46,3 +46,31 @@ def test_default_question_of_lecture1_is_answerable_from_glossary():
     assert "3レベル" in DEFAULT_QUESTION
     hits = json.loads(tools.search_glossary("3レベル"))
     assert hits[0]["term"] == "宿題の3レベル"
+
+
+
+def test_make_quiz_returns_question_for_existing_lecture():
+    quiz = json.loads(tools.make_quiz(2))
+    assert "question" in quiz and "answer" in quiz
+    assert quiz["question"] and quiz["answer"]
+    terms = [e for e in tools.load_glossary() if e["lecture"] == 2]
+    assert any(e["term"] in quiz["question"] and e["definition"] == quiz["answer"] for e in terms)
+
+
+def test_make_quiz_returns_clear_message_for_missing_lecture():
+    for lecture in (0, 5, 99):
+        message = tools.make_quiz(lecture)
+        assert "用語集にありません" in message
+        assert f"第{lecture}回" in message
+        assert "第2回" in message  # 作れる回の案内
+
+
+def test_save_learning_log_writes_file(tmp_path, monkeypatch):
+    monkeypatch.setattr(tools, "LOG_DIR", tmp_path)
+    message = tools.save_learning_log("LoRA", "形式は学習できる")
+    assert "保存しました" in message
+    files = list(tmp_path.glob("*.json"))
+    assert len(files) == 1
+    data = json.loads(files[0].read_text(encoding="utf-8"))
+    assert data["topic"] == "LoRA"
+    assert data["note"] == "形式は学習できる"

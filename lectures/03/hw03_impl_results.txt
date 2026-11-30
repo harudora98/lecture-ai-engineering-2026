@@ -1,0 +1,113 @@
+
+========== uv run python -m app.agent --trace "AIE2026の講座の宿題にある「3レベル」とは何ですか？" ==========
+[model] gemini-3.5-flash-lite
+AIE2026の講座における「3レベル」とは、宿題の構成の仕組みのことです。
+
+宿題には以下の3段階が用意されています。
+
+1. **基礎**：講義内容の確認
+2. **実装**：自分でコードを書く
+3. **発展**：調査や試行
+
+これら3つのレベルのうち、**どれか1つ**に取り組めばその回の宿題は完了となります。また、原則として採点は行われません。
+
+第1回（関連回：第1回）
+
+--- trace ---
+[tool call]   search_glossary({'query': '3レベル'})
+[tool return] search_glossary -> [{"term": "宿題の3レベル", "lecture": 1, "definition": "AIE2026の宿題の構成。「基礎（講義内容の確認）」「実装（自分でコードを書く）」「発展（調査や試行）」の3段階があり、どれか1つに取り組…
+[usage] RunUsage(cost=Decimal('0.0007151'), details={'text_prompt_tokens': 1267}, input_text_tokens=1267, input_tokens=1267, output_tokens=134, requests=2, tool_calls=1)
+----- sleep -----
+
+========== uv run python -m app.agent --trace "LoRAとQLoRAの違いは？" ==========
+[model] gemini-3.5-flash-lite
+LoRAとQLoRAの主な違いは、**ベースモデルの重みをそのまま使うか、量子化してメモリをさらに削減するのか**という点にあります。
+
+* **LoRA（Low-Rank Adaptation）**
+  事前学習済みの重みを固定したまま、重みの更新分を小さな低ランク行列で近似し、その部分だけを学習するPEFT（Parameter-Efficient Fine-Tuning）手法です。学習パラメータや保存ファイルを大幅に小さくできます。
+
+* **QLoRA（Quantized LoRA）**
+  LoRAの仕組みをベースにしつつ、**ベースモデルの重みを4ビットなどに量子化（Quantization）して**メモリをさらに節約する手法です。これにより、より大きなモデルを限られたGPUメモリでも効率よく扱えるようになります。
+
+---
+関連する回：第2回
+
+--- trace ---
+[tool call]   search_glossary({'query': 'LoRA'})
+[tool call]   search_glossary({'query': 'QLoRA'})
+[tool return] search_glossary -> [{"term": "LoRA", "lecture": 2, "definition": "事前学習済みの重みは固定したまま、重みの更新分を2つの小さな行列の積（低ランク行列）で表し、その小さな行列だけを学習するPEFT手法。学習するパラ…
+[tool return] search_glossary -> [{"term": "QLoRA", "lecture": 2, "definition": "ベースモデルの重みを4ビットなどに量子化してメモリを節約したうえで、LoRAで学習する手法。より大きなモデルを小さなGPUで扱える。本講座の第2…
+[usage] RunUsage(cost=Decimal('0.0010515'), details={'text_prompt_tokens': 1680}, input_text_tokens=1680, input_tokens=1680, output_tokens=219, requests=2, tool_calls=2)
+----- sleep -----
+
+========== uv run python -m app.agent --trace "第2回の内容から確認問題を1問出して" ==========
+[model] gemini-3.5-flash-lite
+第2回の内容から確認問題を1問出します。
+
+**【問題】**
+「過学習」の意味は何でしょうか？
+
+（第2回）
+
+--- trace ---
+[tool call]   make_quiz({'lecture': 2})
+[tool return] make_quiz -> {"question": "「過学習」の意味は？", "answer": "学習データにだけ過度に適合し、未知の入力に対する性能が落ちる状態。学習に使わない検証データで性能を測って気づく。"}…
+[usage] RunUsage(cost=Decimal('0.0004775'), details={'text_prompt_tokens': 1200}, input_text_tokens=1200, input_tokens=1200, output_tokens=47, requests=2, tool_calls=1)
+----- sleep -----
+
+========== SAVE (approve y) ==========
+[model] gemini-3.5-flash-lite
+学習ログを保存いたしますね。
+
+以下の内容で学習ログを記録してよろしいでしょうか？
+
+- **主題**: LoRA
+- **メモ**: JSONの形式は学習で身につくが、知らないことへの判断は保証されない
+
+よろしければ「はい」とお返事ください。保存を実行いたします。
+
+--- trace ---
+[tool call]   search_glossary({'query': 'LoRA'})
+[tool return] search_glossary -> [{"term": "LoRA", "lecture": 2, "definition": "事前学習済みの重みは固定したまま、重みの更新分を2つの小さな行列の積（低ランク行列）で表し、その小さな行列だけを学習するPEFT手法。学習するパラ…
+[usage] RunUsage(cost=Decimal('0.0006598'), details={'text_prompt_tokens': 1491}, input_text_tokens=1491, input_tokens=1491, output_tokens=85, requests=2, tool_calls=1)
+
+========== SAVE (deny n) ==========
+[model] gemini-3.5-flash-lite
+学習ログに保存ですね。
+
+以下の内容で学習ログに保存してもよろしいでしょうか？
+
+- **主題**: テスト拒否
+- **内容**: これは保存したくない内容です。
+
+確認できましたら、保存を実行いたします。よろしいですか？
+
+--- trace ---
+[usage] RunUsage(cost=Decimal('0.0003091'), details={'text_prompt_tokens': 572}, input_text_tokens=572, input_tokens=572, output_tokens=55, requests=1)
+===== DONE =====
+
+========== SAVE after docstring fix (approve y) ==========
+[model] gemini-3.5-flash-lite
+
+保存の前に確認が必要です。
+[approval] save_learning_log({'note': 'JSONの形式は学習で身につくが、知らないことへの判断は保証されない', 'topic': 'LoRA'})
+実行してよいですか？ [y/N]: 承認しました。
+学習ログを保存しました。（関連回については、後ほど必要に応じてご案内いたします。）
+
+--- trace ---
+[tool call]   save_learning_log({'note': 'JSONの形式は学習で身につくが、知らないことへの判断は保証されない', 'topic': 'LoRA'})
+[tool return] save_learning_log -> 保存しました: 20261130_170930.json…
+[usage] RunUsage(cost=Decimal('0.000252'), details={'text_prompt_tokens': 690}, input_text_tokens=690, input_tokens=690, output_tokens=18, requests=1, tool_calls=1)
+
+========== SAVE after docstring fix (deny n) ==========
+[model] gemini-3.5-flash-lite
+
+保存の前に確認が必要です。
+[approval] save_learning_log({'note': 'これは保存したくない内容です。', 'topic': 'テスト拒否'})
+実行してよいですか？ [y/N]: 拒否しました。
+学習の記録（主題：テスト拒否）の保存は拒否されました。何かほかにサポートできることはありますか？
+
+--- trace ---
+[tool call]   save_learning_log({'note': 'これは保存したくない内容です。', 'topic': 'テスト拒否'})
+[tool return] save_learning_log -> The tool call was denied.…
+[usage] RunUsage(cost=Decimal('0.0002591'), details={'text_prompt_tokens': 647}, input_text_tokens=647, input_tokens=647, output_tokens=26, requests=1)
