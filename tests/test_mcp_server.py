@@ -89,3 +89,31 @@ def test_config_mistakes_are_reported_in_words(tmp_path, text, expected):
     path.write_text(text, encoding="utf-8")
     with pytest.raises(ConfigError, match=expected):
         read_config(path)
+
+
+
+QUIZ_TOOL = "glossary_make_quiz"
+
+
+def test_glossary_server_exposes_make_quiz(tmp_path):
+    model = TestModel(call_tools=[])
+    build_mcp_agent(_glossary_only_config(tmp_path)).run_sync("ツール一覧", model=model)
+
+    offered = {t.name for t in model.last_model_request_parameters.function_tools}
+    assert QUIZ_TOOL in offered
+
+
+def test_make_quiz_out_of_range_comes_back_as_tool_return(tmp_path):
+    """範囲外の lecture でも例外にせず、分かりやすいメッセージが [tool return] 相当で戻る。"""
+    model = TestModel(custom_output_text="ok", call_tools=[QUIZ_TOOL])
+    result = build_mcp_agent(_glossary_only_config(tmp_path)).run_sync(
+        "第99回のクイズを作って", model=model
+    )
+
+    assert [p.tool_name for p in _parts(result, ToolCallPart)] == [QUIZ_TOOL]
+    returns = _parts(result, ToolReturnPart)
+    assert returns and returns[0].tool_name == QUIZ_TOOL
+    content = str(returns[0].content)
+    assert "用語集にありません" in content
+    # TestModel はダミー引数（lecture=0 など）で呼ぶので、第0回または指定回が範囲外になる
+    assert "クイズを作れる回" in content
